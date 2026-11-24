@@ -23,6 +23,10 @@ env:
   # full native feature set (pyo3 / neon を除く、clippy / test / doc で共用)
   NATIVE_FEATURES: "ffi,simd,parallel,safetensors,db"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || (github.ref == 'refs/heads/main' && github.sha || github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
