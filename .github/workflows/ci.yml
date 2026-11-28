@@ -230,6 +230,25 @@ jobs:
       - name: Identifier moves (against the published release)
         run: python3 scripts/id_move_check.py
 
+  python:
+    # the pyo3 feature on the runner image's own python3 (no setup-python pin): the extension built (debug, so
+    # pyo3's alignment check runs) and imported, every binding checked against numpy / integer arithmetic the
+    # script writes out; numpy is installed in a venv
+    name: Python bindings (pyo3, runner python3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: numpy in a venv on the runner's python3
+        run: |
+          python3 --version
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy
+      - name: Python binding tests
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/test_python_bindings.py'
+
   feature-powerset:
     name: Feature powerset (cargo-hack, std 固定, depth 2)
     runs-on: ubuntu-latest

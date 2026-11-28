@@ -176,7 +176,9 @@ impl PyTernaryWeight {
 /// Bit-parallel ternary weight kernel (optimized for SIMD, 32 weights per u32)
 #[pyclass(name = "TernaryWeightKernel")]
 pub struct PyTernaryWeightKernel {
-    inner: TernaryWeightKernel,
+    // boxed: TernaryWeightKernel is cache-line aligned (align 64), more than the 16-byte alignment CPython
+    // gives the pyclass contents; the box keeps the pyclass at pointer alignment
+    inner: Box<TernaryWeightKernel>,
 }
 
 #[pymethods]
@@ -191,8 +193,20 @@ impl PyTernaryWeightKernel {
         let slice = values
             .as_slice()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        if slice.len() != out_features * in_features {
+            return Err(PyValueError::new_err(format!(
+                "values length {} != out_features({}) * in_features({})",
+                slice.len(),
+                out_features,
+                in_features
+            )));
+        }
         Ok(Self {
-            inner: TernaryWeightKernel::from_ternary(slice, out_features, in_features),
+            inner: Box::new(TernaryWeightKernel::from_ternary(
+                slice,
+                out_features,
+                in_features,
+            )),
         })
     }
 
@@ -200,17 +214,17 @@ impl PyTernaryWeightKernel {
     #[staticmethod]
     fn from_weight(weight: &PyTernaryWeight) -> Self {
         Self {
-            inner: TernaryWeightKernel::from_packed_weight(&weight.inner),
+            inner: Box::new(TernaryWeightKernel::from_packed_weight(&weight.inner)),
         }
     }
 
     #[getter]
-    const fn out_features(&self) -> usize {
+    fn out_features(&self) -> usize {
         self.inner.out_features()
     }
 
     #[getter]
-    const fn in_features(&self) -> usize {
+    fn in_features(&self) -> usize {
         self.inner.in_features()
     }
 
@@ -530,6 +544,13 @@ fn quantization_error(
 // ============================================================================
 // Module
 // ============================================================================
+
+// CPython allocates every object (and the pyclass contents inside it) on a 16-byte boundary; a pyclass
+// whose contents need a larger alignment is undefined behaviour (debug builds abort with a misaligned
+// pointer dereference, release builds run silently on a misaligned address). Hold such data in a Box.
+const _: () = assert!(core::mem::align_of::<PyTernaryWeight>() <= 16);
+const _: () = assert!(core::mem::align_of::<PyTernaryWeightKernel>() <= 16);
+const _: () = assert!(core::mem::align_of::<PyQuantStats>() <= 16);
 
 /// ALICE-ML Python module entry point.
 ///

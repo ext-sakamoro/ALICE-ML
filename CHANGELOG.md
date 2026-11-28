@@ -4,6 +4,14 @@ All notable changes to ALICE-ML will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Python の `TernaryWeightKernel` は未定義動作だった: core の `TernaryWeightKernel` は 64 byte 境界 (`#[repr(C, align(64))]`) で、それを値で持つ pyclass の中身は CPython が確保する 16 byte 境界を超えていた (debug build は pyo3 が misaligned pointer で止まり、release は黙ってずれた address で動く) binding は `Box<TernaryWeightKernel>` で持つ core の型は変えない `src/python.rs` の pyclass 3 型に `align_of <= 16` の compile 時 assert
+- Python の `TernaryWeightKernel(values, out, in)` は長さの合わない配列で panic していた `TernaryWeight` と同じく `ValueError` を返す
+
+### Added
+- 試験 `scripts/test_python_bindings.py`: `pyo3` 拡張を実行中の python 用に debug で build して import し、登録した名前の export、要素ごとの演算と集計、ternary の行列ベクトル積 (整数の積と比べる、入力 37 列は 4 と 32 の倍数でない)、dequantize、BitNet b1.58 の量子化の規則を numpy / 整数で書き下した値と比べる 11 本 (試験 0 本は失敗)
+- CI: `python` job (runner の python3 で上の試験、numpy は venv に入れる)
+
 ### Changed
 - CI (ALICE-Law G11 (c)): この repository が持つ共有の写しのうち表で移行中の行 10 件を各 owner の main と同じ target の bytes にし、`.github/shared-files-pin` / `.github/g11-table-pin` / `.github/public-text-pin` を ALICE-Law 5e397e3 に上げた (移行中の行の写しがすべて target、指摘 0)
 - 依存: alice-db 0.7 (展開は上限付きだけ、blob の圧縮値に元の長さを記録、config は `#[non_exhaustive]`) この crate は config を組み立てないので code の変更なし
