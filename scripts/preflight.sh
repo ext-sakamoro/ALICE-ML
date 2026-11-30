@@ -877,6 +877,12 @@ step "ci.yml / clippy: README ALICE-Law block preflight check (tests)"
 ( export CARGO_TERM_COLOR="always" RUSTFLAGS="-Dwarnings" NATIVE_FEATURES="ffi,simd,parallel,safetensors,db"; python3 scripts/test_law_readme_block_check.py )
 )
 
+step "ci.yml / clippy: README ALICE-Law block names the pinned revision"
+(
+  gh_step ci.yml.clippy
+( export CARGO_TERM_COLOR="always" RUSTFLAGS="-Dwarnings" NATIVE_FEATURES="ffi,simd,parallel,safetensors,db"; python3 scripts/law_readme_block_check.py )
+)
+
 step "ci.yml / clippy: Clippy canary (every planted banned call is flagged)"
 (
   gh_step ci.yml.clippy
