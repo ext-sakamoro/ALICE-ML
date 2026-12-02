@@ -1,7 +1,7 @@
 
 # Build artifacts
 /target/
-Cargo.lock
+/Cargo.lock
 
 # IDE
 .idea/
