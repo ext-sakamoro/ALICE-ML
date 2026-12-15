@@ -192,7 +192,7 @@ ALICE-Law の `scripts/gen-law-readme-block.py` が ALICE-Law `44a0dfb2cef0` と
 | G12 public-repo-text-rules | 適合 | the workflow fetches ALICE-Law's scripts/public_text_check.py at the revision in .github/public-text-pin (5e397e32dee4d3a172c60f3517579c8da77d2502) and refuses … |
 | G13 no-unspecified-order | 適合 | the batch computes each output row in one task and combines no float across tasks, so its bits do not depend on the thread count; the test is what keeps it so. … |
 | G14 float-environment-invariants | 適合 | the static scan covers the files of this repository (.cargo/mutants.toml included) and the dynamic check covers the builds CI runs on ubuntu and macOS (the … |
-| G15 surface-claims | 未申告 |  |
+| G15 surface-claims | 未確認 | not adopted yet: this repository's CI does not run ALICE-Law's scripts/surface_claims_check.py, and [package.metadata.alice] surfaces is not declared. … |
 
 ### feature と保証の範囲
 
